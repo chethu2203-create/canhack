@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Upload Blood Report | HealthAI</title>
+
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="css/style.css" />
+
+    <style>
+      body {
+        background-color: var(--bg-light);
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        width: 280px;
+        background: var(--white);
+        border-right: 1px solid #e2e8f0;
+        padding: 2rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        height: 100vh;
+        z-index: 100;
+      }
+      .sidebar-brand {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--primary);
+        margin-bottom: 3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .sidebar-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        flex: 1;
+      }
+      .menu-item {
+        padding: 1rem;
+        border-radius: 12px;
+        color: var(--text-muted);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: var(--transition);
+      }
+      .menu-item:hover,
+      .menu-item.active {
+        background: var(--primary-light);
+        color: var(--primary);
+      }
+      .menu-item i {
+        font-size: 1.25rem;
+        width: 24px;
+        text-align: center;
+      }
+
+      .main-content {
+        margin-left: 280px;
+        flex: 1;
+        padding: 2rem 3rem;
+        max-width: 1200px;
+      }
+
+      .upload-container {
+        background: var(--white);
+        padding: 3rem;
+        border-radius: var(--border-radius);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+        text-align: center;
+        border: 1px solid #f1f5f9;
+      }
+
+      .drag-area {
+        border: 3px dashed #cbd5e1;
+        border-radius: 16px;
+        padding: 4rem 2rem;
+        margin-bottom: 2rem;
+        background: #f8fafc;
+        transition: var(--transition);
+        cursor: pointer;
+        position: relative;
+      }
+      .drag-area.active {
+        border-color: var(--primary);
+        background: var(--primary-light);
+        transform: scale(1.02);
+      }
+
+      .drag-area i {
+        font-size: 4rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+      }
+
+      .drag-area h3 {
+        margin-bottom: 0.5rem;
+      }
+      .drag-area p {
+        color: var(--text-muted);
+        margin: 0;
+      }
+
+      #fileInput {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      /* API Key Section */
+      .api-key-section {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 2rem;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .api-key-section label {
+        font-weight: 600;
+        color: #92400e;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .api-key-section input {
+        flex: 1;
+        min-width: 200px;
+        padding: 0.6rem 1rem;
+        border: 1px solid #fcd34d;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        background: white;
+        outline: none;
+      }
+      .api-key-section input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-light);
+      }
+      .api-key-hint {
+        font-size: 0.78rem;
+        color: #78716c;
+        width: 100%;
+      }
+
+      /* Results Area */
+      .results-container {
+        display: none;
+        margin-top: 2rem;
+        text-align: left;
+      }
+
+      .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .result-card {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border-left: 5px solid;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+      }
+
+      .result-card h4 {
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .card-high {
+        border-color: var(--danger);
+      }
+      .card-high h4 {
+        color: var(--danger);
+      }
+
+      .card-low {
+        border-color: var(--warning);
+      }
+      .card-low h4 {
+        color: var(--warning);
+      }
+
+      .card-normal {
+        border-color: var(--success);
+      }
+      .card-normal h4 {
+        color: var(--success);
+      }
+
+      .card-empty {
+        border-color: #cbd5e1;
+      }
+      .card-empty h4 {
+        color: var(--text-muted);
+      }
+
+      .metric-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        gap: 0.5rem;
+      }
+      .metric-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+      }
+      .metric-name {
+        color: var(--text-dark);
+        font-size: 0.9rem;
+      }
+      .metric-value {
+        font-weight: 600;
+        font-size: 0.88rem;
+        text-align: right;
+      }
+      .metric-ref {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        display: block;
+        font-weight: 400;
+      }
+
+      .suggestions-panel {
+        background: linear-gradient(135deg, var(--primary-light), white);
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        margin-top: 2rem;
+        border: 1px solid #bfdbfe;
+      }
+
+      .suggestions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+      }
+
+      .suggestion-item h5 {
+        color: var(--primary-dark);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .suggestion-item ul {
+        padding-left: 1.5rem;
+        list-style-type: disc;
+        color: var(--text-dark);
+      }
+
+      /* Summary Box */
+      .summary-box {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        line-height: 1.7;
+        color: var(--text-dark);
+      }
+      .summary-box p {
+        margin: 0;
+      }
+
+      /* Analysis Loader */
+      .analyzer-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.92);
+        z-index: 1000;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      .scanner-box {
+        position: relative;
+        width: 150px;
+        height: 150px;
+        border: 2px dashed var(--primary);
+        border-radius: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 3rem;
+        color: var(--primary);
+        overflow: hidden;
+        background: var(--primary-light);
+      }
+
+      .scanner-line {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: var(--secondary);
+        animation: scan 1.5s linear infinite;
+        box-shadow: 0 0 10px var(--secondary);
+      }
+
+      @keyframes scan {
+        0% {
+          top: 0;
+        }
+        50% {
+          top: 100%;
+        }
+        100% {
+          top: 0;
+        }
+      }
+
+      .ai-status-text {
+        text-align: center;
+      }
+      .ai-status-text h3 {
+        margin-bottom: 0.4rem;
+      }
+      .ai-status-text p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin: 0;
+      }
+
+      /* Error Banner */
+      .error-banner {
+        display: none;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        margin-top: 1rem;
+        color: #991b1b;
+        text-align: left;
+        display: none;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+      .error-banner i {
+        margin-top: 2px;
+        flex-shrink: 0;
+      }
+
+      /* Image Preview in drag area */
+      .preview-thumb {
+        max-width: 120px;
+        max-height: 100px;
+        border-radius: 8px;
+        object-fit: cover;
+        margin-bottom: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a href="index.html" class="sidebar-brand">
+        <i class="fa-solid fa-laptop-medical"></i> HealthAI
+      </a>
+      <nav class="sidebar-menu">
+        <a href="dashboard.html" class="menu-item">
+          <i class="fa-solid fa-chart-line"></i> Overview
+        </a>
+        <a href="upload-report.html" class="menu-item active">
+          <i class="fa-solid fa-file-medical"></i> Blood Reports
+        </a>
+        <a href="doctors.html" class="menu-item">
+          <i class="fa-solid fa-user-doctor"></i> Find Doctors
+        </a>
+        <a href="booking.html" class="menu-item">
+          <i class="fa-solid fa-calendar-check"></i> Appointments
+        </a>
+        <a href="consultation.html" class="menu-item">
+          <i class="fa-solid fa-video"></i> Consultations
+        </a>
+        <a href="summary.html" class="menu-item">
+          <i class="fa-solid fa-file-prescription"></i> Medical Records
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="page-header" data-aos="fade-down">
+        <div>
+          <h1>AI Blood Report Analysis</h1>
+          <p>
+            Upload your lab reports and let our AI instantly decode your health
+            indicators.
+          </p>
+        </div>
+      </div>
+
+      <div class="upload-container" data-aos="fade-up">
+        <!-- API Key Input (hidden - key hardcoded) -->
+        <div class="api-key-section" id="apiKeySection" style="display: none">
+          <label for="geminiApiKey"
+            ><i class="fa-solid fa-key"></i> Gemini API Key</label
+          >
+          <input
+            type="password"
+            id="geminiApiKey"
+            placeholder="Paste your Gemini API key here..."
+            autocomplete="off"
+          />
+          <span class="api-key-hint">
+            🔐 Your key is used only in your browser and never stored or sent
+            anywhere else. Get a free key at
+            <a
+              href="https://aistudio.google.com/app/apikey"
+              target="_blank"
+              rel="noopener"
+              >aistudio.google.com</a
+            >
+          </span>
+        </div>
+
+        <div class="drag-area" id="dragArea">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <h3>Drag &amp; Drop your report here</h3>
+          <p>or click to browse from your computer (PDF, PNG, JPG)</p>
+          <input type="file" id="fileInput" accept=".pdf, .png, .jpg, .jpeg" />
+        </div>
+
+        <div id="filePreview" style="display: none; margin-bottom: 2rem">
+          <div
+            style="
+              background: var(--bg-light);
+              padding: 1rem;
+              border-radius: 8px;
+              display: inline-flex;
+              align-items: center;
+              gap: 1rem;
+              flex-wrap: wrap;
+            "
+          >
+            <i
+              class="fa-solid fa-file-medical"
+              id="fileIcon"
+              style="font-size: 2rem; color: var(--primary)"
+            ></i>
+            <div style="text-align: left">
+              <strong id="fileName">report.pdf</strong>
+              <p
+                style="margin: 0; font-size: 0.8rem; color: var(--text-muted)"
+                id="fileSize"
+              >
+                Ready for analysis.
+              </p>
+            </div>
+            <button
+              class="btn btn-primary"
+              id="analyzeBtn"
+              style="margin-left: 1rem"
+            >
+              Analyze with AI <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </button>
+            <button
+              class="btn btn-outline"
+              id="clearBtn"
+              style="padding: 0.65rem 1rem"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Error Banner -->
+        <div class="error-banner" id="errorBanner" style="display: none">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <div>
+            <strong>Analysis Failed</strong>
+            <p
+              id="errorMessage"
+              style="margin: 0.25rem 0 0; font-size: 0.9rem"
+            ></p>
+          </div>
+        </div>
+
+        <!-- Loader -->
+        <div class="analyzer-overlay" id="analyzerOverlay">
+          <div class="scanner-box">
+            <i class="fa-regular fa-file-lines"></i>
+            <div class="scanner-line"></div>
+          </div>
+          <div class="ai-status-text">
+            <h3>AI is analyzing your report…</h3>
+            <p id="loaderStatusText">
+              Reading biomarkers and comparing with healthy ranges.
+            </p>
+          </div>
+        </div>
+
+        <!-- AI Results -->
+        <div class="results-container" id="resultsContainer">
+          <h2
+            style="
+              border-bottom: 2px solid #e2e8f0;
+              padding-bottom: 1rem;
+              margin-bottom: 1.5rem;
+            "
+          >
+            <i class="fa-solid fa-microscope text-primary"></i> Analysis
+            Complete
+          </h2>
+
+          <!-- Summary -->
+          <div class="summary-box" id="summaryBox"></div>
+
+          <div class="results-grid" id="resultsGrid">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- AI Suggestions -->
+          <div class="suggestions-panel" id="suggestionsPanel">
+            <h3>
+              <i class="fa-solid fa-wand-magic-sparkles text-primary"></i> AI
+              Health Suggestions
+            </h3>
+            <p>
+              Based on the analyzed markers, here are personalized actionable
+              steps to optimize your health:
+            </p>
+
+            <div class="suggestions-grid" id="suggestionsGrid">
+              <!-- Dynamically populated -->
+            </div>
+
+            <a href="doctors.html" class="btn btn-primary mt-4"
+              >Consult a Specialist <i class="fa-solid fa-arrow-right"></i
+            ></a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- PDF.js for PDF text extraction -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+      // Configure PDF.js worker
+      if (typeof pdfjsLib !== "undefined") {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+    </script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const dragArea = document.getElementById("dragArea");
+        const fileInput = document.getElementById("fileInput");
+        const filePreview = document.getElementById("filePreview");
+        const fileNameEl = document.getElementById("fileName");
+        const fileSizeEl = document.getElementById("fileSize");
+        const fileIconEl = document.getElementById("fileIcon");
+        const analyzeBtn = document.getElementById("analyzeBtn");
+        const clearBtn = document.getElementById("clearBtn");
+        const analyzerOverlay = document.getElementById("analyzerOverlay");
+        const resultsContainer = document.getElementById("resultsContainer");
+        const errorBanner = document.getElementById("errorBanner");
+        const errorMessage = document.getElementById("errorMessage");
+        const loaderStatusText = document.getElementById("loaderStatusText");
+        const summaryBox = document.getElementById("summaryBox");
+        const resultsGrid = document.getElementById("resultsGrid");
+        const suggestionsGrid = document.getElementById("suggestionsGrid");
+        const geminiApiKeyEl = document.getElementById("geminiApiKey");
+
+        let currentFile = null;
+
+        // ── Drag & Drop ──────────────────────────────────────────
+        ["dragenter", "dragover", "dragleave", "drop"].forEach((ev) =>
+          dragArea.addEventListener(
+            ev,
+            (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            },
+            false,
+          ),
+        );
+        ["dragenter", "dragover"].forEach((ev) =>
+          dragArea.addEventListener(ev, () => dragArea.classList.add("active")),
+        );
+        ["dragleave", "drop"].forEach((ev) =>
+          dragArea.addEventListener(ev, () =>
+            dragArea.classList.remove("active"),
+          ),
+        );
+        dragArea.addEventListener("drop", (e) =>
+          handleFiles(e.dataTransfer.files),
+        );
+        fileInput.addEventListener("change", function () {
+          handleFiles(this.files);
+        });
+
+        function handleFiles(files) {
+          if (!files || files.length === 0) return;
+          const file = files[0];
+          const allowedTypes = [
+            "application/pdf",
+            "image/png",
+            "image/jpeg",
+            "image/jpg",
+          ];
+          if (!allowedTypes.includes(file.type)) {
+            showError(
+              "Unsupported file type. Please upload a PDF, PNG, or JPG file.",
+            );
+            return;
+          }
+          currentFile = file;
+          fileNameEl.textContent = file.name;
+          fileSizeEl.textContent = `${(file.size / 1024).toFixed(1)} KB · Ready for analysis`;
+
+          // Icon based on type
+          if (file.type === "application/pdf") {
+            fileIconEl.className = "fa-solid fa-file-pdf";
+            fileIconEl.style.color = "#ef4444";
+          } else {
+            fileIconEl.className = "fa-solid fa-file-image";
+            fileIconEl.style.color = "#3b82f6";
+          }
+
+          dragArea.style.display = "none";
+          filePreview.style.display = "block";
+          resultsContainer.style.display = "none";
+          hideError();
+        }
+
+        clearBtn.addEventListener("click", () => {
+          currentFile = null;
+          fileInput.value = "";
+          dragArea.style.display = "block";
+          filePreview.style.display = "none";
+          resultsContainer.style.display = "none";
+          hideError();
+        });
+
+        // ── Analyze Button ────────────────────────────────────────
+        const GEMINI_API_KEY = "AIzaSyB4IjQhRDYNSU8f4ojxLul4UBx4cumlBWE";
+
+        analyzeBtn.addEventListener("click", async () => {
+          if (!currentFile) {
+            showError("Please upload a blood report file first.");
+            return;
+          }
+          hideError();
+          await runAnalysis(GEMINI_API_KEY, currentFile);
+        });
+
+        // ── Main Analysis Flow ────────────────────────────────────
+        async function runAnalysis(apiKey, file) {
+          showLoader("Reading your report file…");
+          try {
+            let requestBody;
+            if (file.type === "application/pdf") {
+              updateLoaderText("Extracting text from PDF…");
+              const pdfText = await extractTextFromPDF(file);
+              if (!pdfText || pdfText.trim().length < 30) {
+                throw new Error(
+                  "Could not extract enough text from this PDF. It may be scanned/image-based. Try uploading a PNG/JPG image of the report instead.",
+                );
+              }
+              updateLoaderText("Sending to Gemini AI for analysis…");
+              requestBody = buildTextRequest(pdfText);
+            } else {
+              updateLoaderText("Sending image to Gemini AI for analysis…");
+              const base64Data = await fileToBase64(file);
+              requestBody = buildImageRequest(base64Data, file.type);
+            }
+
+            updateLoaderText(
+              "AI is reading biomarkers and comparing with healthy ranges…",
+            );
+            const analysisJson = await callGeminiAPI(apiKey, requestBody);
+            hideLoader();
+            renderResults(analysisJson);
+          } catch (err) {
+            hideLoader();
+            showError(
+              err.message || "An unexpected error occurred. Please try again.",
+            );
+          }
+        }
+
+        // ── PDF Text Extraction via PDF.js ────────────────────────
+        async function extractTextFromPDF(file) {
+          if (typeof pdfjsLib === "undefined") {
+            throw new Error(
+              "PDF.js library failed to load. Please refresh the page and try again.",
+            );
+          }
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          let fullText = "";
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            const pageText = content.items.map((item) => item.str).join(" ");
+            fullText += pageText + "\n";
+          }
+          return fullText;
+        }
+
+        // ── File to Base64 ────────────────────────────────────────
+        function fileToBase64(file) {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              // Remove "data:<mime>;base64," prefix
+              const base64 = reader.result.split(",")[1];
+              resolve(base64);
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+        }
+
+        // ── Gemini Request Builders ───────────────────────────────
+        const SYSTEM_PROMPT = `You are a medical AI specialized in interpreting blood test reports and lab results.
+Analyze the provided content (which is a blood/lab report) and return a structured JSON response.
+
+CRITICAL: Return ONLY valid JSON, no markdown, no code blocks, no explanation outside the JSON.
+
+JSON schema:
+{
+  "summary": "A 2-3 sentence plain-language general health summary of the report findings.",
+  "high": [
+    { "name": "Parameter name", "value": "Value with unit", "normalRange": "Normal range" }
+  ],
+  "low": [
+    { "name": "Parameter name", "value": "Value with unit", "normalRange": "Normal range" }
+  ],
+  "normal": [
+    { "name": "Parameter name", "value": "Value with unit" }
+  ],
+  "suggestions": {
+    "diet": ["Specific food/diet recommendation 1", "Specific food/diet recommendation 2", "..."],
+    "supplements": ["Specific supplement recommendation 1", "..."],
+    "lifestyle": ["Specific lifestyle/preventive tip 1", "..."]
+  }
+}
+
+Rules:
+- Only include parameters actually present in the report. Do NOT invent values.
+- If a parameter is not in the report at all, do not include it.
+- Classify each parameter as high, low, or normal based on standard medical reference ranges.
+- If this does not appear to be a medical lab report, return: {"error": "The uploaded file does not appear to be a blood or lab report. Please upload a valid lab report."}
+- Keep 'summary' friendly and non-alarming but accurate.
+- suggestions should be specifically tailored to the abnormal values found.`;
+
+        function buildTextRequest(pdfText) {
+          return {
+            contents: [
+              {
+                parts: [
+                  { text: SYSTEM_PROMPT },
+                  { text: "\n\n--- BLOOD REPORT CONTENT ---\n\n" + pdfText },
+                ],
+              },
+            ],
+            generationConfig: {
+              temperature: 0.1,
+              maxOutputTokens: 2048,
+            },
+          };
+        }
+
+        function buildImageRequest(base64Data, mimeType) {
+          return {
+            contents: [
+              {
+                parts: [
+                  { text: SYSTEM_PROMPT },
+                  {
+                    inlineData: {
+                      mimeType: mimeType,
+                      data: base64Data,
+                    },
+                  },
+                ],
+              },
+            ],
+            generationConfig: {
+              temperature: 0.1,
+              maxOutputTokens: 2048,
+            },
+          };
+        }
+
+        // ── Gemini API Call ───────────────────────────────────────
+        async function callGeminiAPI(apiKey, requestBody) {
+          const model = "gemini-1.5-flash";
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(requestBody),
+          });
+
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            const msg = errData?.error?.message || `HTTP ${response.status}`;
+            if (response.status === 400)
+              throw new Error(`Invalid request: ${msg}`);
+            if (response.status === 401 || response.status === 403)
+              throw new Error(
+                "Invalid or unauthorized API key. Please check your Gemini API key.",
+              );
+            if (response.status === 429)
+              throw new Error(
+                "API rate limit reached. Please wait a moment and try again.",
+              );
+            throw new Error(`Gemini API error: ${msg}`);
+          }
+
+          const data = await response.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText)
+            throw new Error(
+              "Gemini returned an empty response. Please try again.",
+            );
+
+          // Clean up and parse JSON
+          let jsonStr = rawText.trim();
+          // Strip any markdown code fences if present
+          jsonStr = jsonStr
+            .replace(/^```json\s*/i, "")
+            .replace(/^```\s*/i, "")
+            .replace(/\s*```$/i, "");
+
+          let parsed;
+          try {
+            parsed = JSON.parse(jsonStr);
+          } catch (e) {
+            // Try to extract JSON from the response
+            const match = jsonStr.match(/\{[\s\S]*\}/);
+            if (match) {
+              try {
+                parsed = JSON.parse(match[0]);
+              } catch (e2) {
+                throw new Error(
+                  "AI returned an unreadable response format. Please try again.",
+                );
+              }
+            } else {
+              throw new Error(
+                "AI returned an unreadable response format. Please try again.",
+              );
+            }
+          }
+
+          if (parsed.error) throw new Error(parsed.error);
+          return parsed;
+        }
+
+        // ── Render Results ────────────────────────────────────────
+        function renderResults(data) {
+          // Summary
+          summaryBox.innerHTML = `<p>${escapeHtml(data.summary || "Analysis complete. See breakdown below.")}</p>`;
+
+          // Results grid
+          resultsGrid.innerHTML = "";
+
+          const hasHigh = data.high && data.high.length > 0;
+          const hasLow = data.low && data.low.length > 0;
+          const hasNormal = data.normal && data.normal.length > 0;
+
+          if (hasHigh) {
+            resultsGrid.appendChild(
+              buildCard(
+                "high",
+                "⬆ High Values",
+                "fa-arrow-trend-up",
+                data.high,
+                true,
+              ),
+            );
+          }
+          if (hasLow) {
+            resultsGrid.appendChild(
+              buildCard(
+                "low",
+                "⬇ Low Values",
+                "fa-arrow-trend-down",
+                data.low,
+                true,
+              ),
+            );
+          }
+          if (hasNormal) {
+            resultsGrid.appendChild(
+              buildCard(
+                "normal",
+                "✔ Normal Values",
+                "fa-check-circle",
+                data.normal,
+                false,
+              ),
+            );
+          }
+
+          if (!hasHigh && !hasLow && !hasNormal) {
+            resultsGrid.innerHTML =
+              '<p style="color:var(--text-muted); padding:1rem;">No biomarker values were identified in this report.</p>';
+          }
+
+          // Suggestions
+          suggestionsGrid.innerHTML = "";
+          const s = data.suggestions || {};
+
+          if (s.diet && s.diet.length) {
+            suggestionsGrid.appendChild(
+              buildSuggestion(
+                "fa-apple-whole",
+                "var(--success)",
+                "Recommended Diet",
+                s.diet,
+              ),
+            );
+          }
+          if (s.supplements && s.supplements.length) {
+            suggestionsGrid.appendChild(
+              buildSuggestion(
+                "fa-pills",
+                "var(--secondary)",
+                "Recommended Supplements",
+                s.supplements,
+              ),
+            );
+          }
+          if (s.lifestyle && s.lifestyle.length) {
+            suggestionsGrid.appendChild(
+              buildSuggestion(
+                "fa-shield-heart",
+                "var(--danger)",
+                "Preventive Tips",
+                s.lifestyle,
+              ),
+            );
+          }
+
+          if (
+            !s.diet?.length &&
+            !s.supplements?.length &&
+            !s.lifestyle?.length
+          ) {
+            suggestionsGrid.innerHTML =
+              '<p style="color:var(--text-muted);">No specific suggestions generated.</p>';
+          }
+
+          resultsContainer.style.display = "block";
+          setTimeout(
+            () => resultsContainer.scrollIntoView({ behavior: "smooth" }),
+            100,
+          );
+        }
+
+        function buildCard(type, title, iconClass, items, showRange) {
+          const div = document.createElement("div");
+          div.className = `result-card card-${type}`;
+          let html = `<h4><i class="fa-solid ${iconClass}"></i> ${title}</h4>`;
+          items.forEach((item) => {
+            html += `<div class="metric-item">
+                    <span class="metric-name">${escapeHtml(item.name)}</span>
+                    <span class="metric-value">${escapeHtml(item.value)}
+                        ${showRange && item.normalRange ? `<span class="metric-ref">Normal: ${escapeHtml(item.normalRange)}</span>` : ""}
+                    </span>
+                </div>`;
+          });
+          div.innerHTML = html;
+          return div;
+        }
+
+        function buildSuggestion(icon, color, title, items) {
+          const div = document.createElement("div");
+          div.className = "suggestion-item";
+          let lis = items.map((i) => `<li>${escapeHtml(i)}</li>`).join("");
+          div.innerHTML = `
+                <h5><i class="fa-solid ${icon}" style="color:${color}"></i> ${title}</h5>
+                <ul>${lis}</ul>`;
+          return div;
+        }
+
+        function escapeHtml(str) {
+          if (!str) return "";
+          return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        // ── Loader / Error Helpers ────────────────────────────────
+        function showLoader(msg) {
+          loaderStatusText.textContent = msg || "Processing…";
+          analyzerOverlay.style.display = "flex";
+        }
+        function updateLoaderText(msg) {
+          loaderStatusText.textContent = msg;
+        }
+        function hideLoader() {
+          analyzerOverlay.style.display = "none";
+        }
+        function showError(msg) {
+          errorMessage.textContent = msg;
+          errorBanner.style.display = "flex";
+        }
+        function hideError() {
+          errorBanner.style.display = "none";
+        }
+      });
+    </script>
+  </body>
+</html>

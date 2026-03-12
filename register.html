@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | HealthAI</title>
+    
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-light) 0%, var(--primary-light) 100%);
+            padding: 3rem 1rem;
+            position: relative;
+        }
+        
+        .auth-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .register-card {
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 102, 255, 0.1);
+            width: 100%;
+            max-width: 800px;
+            padding: 3rem;
+            position: relative;
+            z-index: 10;
+            animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .auth-header .brand {
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-section {
+            background: #f8fafc;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-section h3 {
+            font-size: 1.25rem;
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group.shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .auth-links {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .auth-links a {
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-particles animated-bg"></div>
+
+    <div class="register-card">
+        <div class="auth-header">
+            <a href="index.html" class="brand">
+                <i class="fa-solid fa-laptop-medical"></i> HealthAI
+            </a>
+            <p>Create your Health Profile and join the future of secure medicine.</p>
+        </div>
+
+        <form id="registerForm">
+            <!-- Part 1: Personal Information -->
+            <div class="form-section">
+                <h3><i class="fa-solid fa-user"></i> Personal Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="fullName">Full Name</label>
+                        <input type="text" id="fullName" class="form-control" placeholder="John Doe">
+                        <div class="form-error">Full Name is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email Address</label>
+                        <input type="email" id="email" class="form-control" placeholder="john@example.com">
+                        <div class="form-error">Please enter a valid email.</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password</label>
+                        <input type="password" id="password" class="form-control" placeholder="Create a strong password">
+                        <div class="form-error">Password is required (min 6 chars).</div>
+                    </div>
+                    <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="form-group">
+                            <label class="form-label" for="age">Age</label>
+                            <input type="number" id="age" class="form-control" placeholder="Years" min="1" max="120">
+                            <div class="form-error">Valid age is required.</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="gender">Gender</label>
+                            <select id="gender" class="form-control">
+                                <option value="">Select</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <div class="form-error">Please select gender.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Part 2: Medical Information -->
+            <div class="form-section">
+                <h3><i class="fa-solid fa-notes-medical"></i> Medical Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="bloodGroup">Blood Group</label>
+                        <select id="bloodGroup" class="form-control">
+                            <option value="">Select Blood Group</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="Unknown">Unknown</option>
+                        </select>
+                        <div class="form-error">Please select blood group.</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="conditions">Existing Conditions</label>
+                        <select id="conditions" class="form-control">
+                            <option value="none">None</option>
+                            <option value="diabetes">Diabetes</option>
+                            <option value="blood_pressure">Blood Pressure</option>
+                            <option value="heart_disease">Heart Disease</option>
+                            <option value="asthma">Asthma</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group mt-4">
+                    <label class="form-label" for="notes">Additional Health Notes (Optional)</label>
+                    <textarea id="notes" class="form-control" placeholder="Briefly describe any other health concerns, allergies, or past surgeries..."></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 1rem;">
+                Complete Registration <i class="fa-solid fa-user-plus"></i>
+            </button>
+        </form>
+
+        <div class="auth-links">
+            <span>Already have an account? <a href="login.html">Login Here</a></span>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const registerForm = document.getElementById('registerForm');
+            const inputs = {
+                fullName: document.getElementById('fullName'),
+                email: document.getElementById('email'),
+                password: document.getElementById('password'),
+                age: document.getElementById('age'),
+                gender: document.getElementById('gender'),
+                bloodGroup: document.getElementById('bloodGroup')
+            };
+
+            const showError = (input) => {
+                const group = input.parentElement;
+                group.classList.add('error');
+                group.classList.add('shake');
+                setTimeout(() => group.classList.remove('shake'), 500);
+            };
+
+            const removeError = (input) => {
+                input.parentElement.classList.remove('error');
+            };
+
+            registerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                let isValid = true;
+
+                // Validate each required field
+                for (const key in inputs) {
+                    const el = inputs[key];
+                    if (key === 'email' && !validateEmail(el.value)) {
+                        showError(el);
+                        isValid = false;
+                    } else if (key === 'password' && el.value.trim().length < 6) {
+                        showError(el);
+                        isValid = false;
+                    } else if (el.value.trim() === '') {
+                        showError(el);
+                        isValid = false;
+                    } else {
+                        removeError(el);
+                    }
+                }
+
+                if (isValid) {
+                    const btn = registerForm.querySelector("button[type='submit']");
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating Profile...';
+                    btn.disabled = true;
+
+                    // Simulate API Call
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 2000);
+                }
+            });
+            
+            // Re-validate on input
+            for (const key in inputs) {
+                inputs[key].addEventListener('input', () => removeError(inputs[key]));
+            }
+        });
+    </script>
+</body>
+</html>

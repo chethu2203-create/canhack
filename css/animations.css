@@ -1,0 +1,84 @@
+/* Background Animations */
+.animated-bg {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #e6f0ff 0%, #ffffff 100%);
+}
+
+.ekg-line {
+    position: absolute;
+    bottom: 10%;
+    left: 0;
+    width: 100%;
+    height: 100px;
+    opacity: 0.1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100'%3E%3Cpath stroke='%230066ff' stroke-width='3' fill='none' d='M0,50 L200,50 L220,10 L250,90 L270,50 L500,50 L520,10 L550,90 L570,50 L800,50 L820,10 L850,90 L870,50 L1000,50'/%3E%3C/svg%3E");
+    background-size: 500px 100px;
+    background-repeat: repeat-x;
+    animation: ekgMove 10s linear infinite;
+    z-index: 0;
+}
+
+@keyframes ekgMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 1000px 0; }
+}
+
+.particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.particle {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+    opacity: 0.4;
+    animation: float 15s infinite linear;
+}
+
+.particle i {
+    color: var(--secondary);
+    font-size: 1.5rem;
+}
+
+.particle:nth-child(1) { top: 20%; left: 10%; animation-duration: 20s; animation-delay: 0s; font-size: 1.2rem; }
+.particle:nth-child(2) { top: 60%; left: 80%; animation-duration: 25s; animation-delay: -5s; font-size: 2rem; opacity: 0.2; }
+.particle:nth-child(3) { top: 80%; left: 20%; animation-duration: 18s; animation-delay: -2s; font-size: 1.5rem; color: var(--primary);}
+.particle:nth-child(4) { top: 30%; left: 70%; animation-duration: 22s; animation-delay: -8s; font-size: 1.8rem; }
+.particle:nth-child(5) { top: 50%; left: 40%; animation-duration: 19s; animation-delay: -12s; font-size: 1rem; color: var(--primary);}
+
+@keyframes float {
+    0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
+    10% { opacity: 0.5; }
+    50% { transform: translateY(-100px) rotate(180deg) translateX(50px); }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-200px) rotate(360deg) translateX(0); opacity: 0; }
+}
+
+/* UI Animations */
+@keyframes pulse {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 102, 255, 0.4); }
+    70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(0, 102, 255, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 102, 255, 0); }
+}
+
+@keyframes slideInUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.fade-in {
+    animation: fadeIn 0.8s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Verification | HealthAI</title>
+    
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    <style>
+        body { background-color: var(--bg-light); display: flex; min-height: 100vh; }
+        
+        .sidebar { width: 280px; background: var(--white); border-right: 1px solid #e2e8f0; padding: 2rem 1.5rem; display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100; }
+        .sidebar-brand { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 3rem; display: flex; align-items: center; gap: 0.75rem; }
+        .sidebar-menu { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
+        .menu-item { padding: 1rem; border-radius: 12px; color: var(--text-muted); font-weight: 500; display: flex; align-items: center; gap: 1rem; transition: var(--transition); }
+        .menu-item:hover, .menu-item.active { background: var(--primary-light); color: var(--primary); }
+        .menu-item i { font-size: 1.25rem; width: 24px; text-align: center; }
+
+        .main-content { margin-left: 280px; flex: 1; padding: 2rem 3rem; max-width: 1000px; display: flex; flex-direction: column; justify-content: center;}
+
+        .verification-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+            border: 1px solid #f1f5f9;
+        }
+
+        .header-content {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .status-badge.unverified {
+            background: #f1f5f9;
+            color: var(--text-muted);
+            border: 1px solid #cbd5e1;
+        }
+        
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #d97706;
+            border: 1px solid #fde68a;
+        }
+        
+        .status-badge.verified {
+            background: #dcfce7;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+            box-shadow: 0 0 15px rgba(22, 163, 74, 0.4);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .file-upload {
+            border: 2px dashed #cbd5e1;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+        .file-upload:hover { border-color: var(--primary); background: var(--primary-light); }
+        .file-upload input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .file-upload i { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; }
+
+        .verification-success {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .shield-icon {
+            font-size: 5rem;
+            color: var(--success);
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <a href="index.html" class="sidebar-brand">
+            <i class="fa-solid fa-laptop-medical"></i> HealthAI
+        </a>
+        <nav class="sidebar-menu">
+            <!-- Simulating Doctor Dashboard Links -->
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-calendar-check"></i> My Appointments
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-users"></i> Patients
+            </a>
+            <a href="verification.html" class="menu-item active">
+                <i class="fa-solid fa-id-badge"></i> Verification
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-gear"></i> Settings
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        
+        <div class="verification-card" id="formCard" data-aos="fade-up">
+            <div class="header-content">
+                <h2><i class="fa-solid fa-link text-primary"></i> Blockchain Doctor Verification</h2>
+                <p>Submit your credentials to be verified on our decentralized network. Verified doctors gain higher visibility and trust.</p>
+                <div class="status-badge unverified" id="statusBadge">
+                    <i class="fa-solid fa-circle-exclamation"></i> Unverified Profile
+                </div>
+            </div>
+
+            <form id="verifyForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" placeholder="Dr. First Last" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Specialization</label>
+                        <select class="form-control" required>
+                            <option value="">Select Specialization</option>
+                            <option>Cardiology</option>
+                            <option>Neurology</option>
+                            <option>Pediatrics</option>
+                            <option>General Medicine</option>
+                            <option>Orthopedics</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label class="form-label">Medical License Number</label>
+                        <input type="text" class="form-control" placeholder="e.g. MED-8921-XCA" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Upload Medical License Document</label>
+                        <div class="file-upload">
+                            <i class="fa-solid fa-file-medical"></i>
+                            <p style="margin:0;font-weight:600;">Click or Drag Document</p>
+                            <p style="margin:0;font-size:0.8rem;color:var(--text-muted);">PDF, JPG, PNG accepted</p>
+                            <input type="file" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Upload Professional Headshot</label>
+                        <div class="file-upload">
+                            <i class="fa-solid fa-camera"></i>
+                            <p style="margin:0;font-weight:600;">Click or Drag Photo</p>
+                            <p style="margin:0;font-size:0.8rem;color:var(--text-muted);">Clear, front-facing JPG</p>
+                            <input type="file" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <label style="display: flex; gap: 0.5rem; align-items: start; font-size: 0.9rem;">
+                        <input type="checkbox" required style="margin-top: 4px;">
+                        <span>I attest that all provided documents are authentic and authorize HealthAI to verify my credentials on the blockchain network.</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="submitBtn" style="width: 100%; padding: 1rem; font-size: 1.1rem; margin-top: 1rem;">
+                    Submit for Verification <i class="fa-solid fa-shield-halved"></i>
+                </button>
+            </form>
+        </div>
+
+        <div class="verification-card verification-success" id="successView">
+            <i class="fa-solid fa-link shield-icon"></i>
+            <h2 style="color: var(--success); margin-bottom: 1rem;">Verification Successful!</h2>
+            <p style="font-size: 1.1rem; margin-bottom: 2rem;">Your credentials have been authenticated and securely hashed into our blockchain network.</p>
+            
+            <div style="background: #f8fafc; padding: 2rem; border-radius: 12px; border: 1px solid #e2e8f0; max-width: 400px; margin: 0 auto; margin-bottom: 2rem;">
+                <div class="status-badge verified" style="margin-top:0; margin-bottom: 1.5rem;">
+                    <i class="fa-solid fa-circle-check"></i> Verified Doctor
+                </div>
+                <h3 style="margin:0;">Dr. Jane Doe</h3>
+                <p style="color: var(--primary); font-weight: 500;">Cardiology</p>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0; display:flex; flex-direction:column; gap:0.25rem;">
+                    <span><strong>Network ID:</strong> 0x489F...2A90</span>
+                    <span><strong>Timestamp:</strong> 11 March 2026</span>
+                </div>
+            </div>
+
+            <a href="dashboard.html" class="btn btn-primary" style="padding: 1rem 2rem;">Enter Doctor Dashboard</a>
+        </div>
+
+    </main>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('verifyForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const statusBadge = document.getElementById('statusBadge');
+            const formCard = document.getElementById('formCard');
+            const successView = document.getElementById('successView');
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                // Pending State
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing with Blockchain Nodes...';
+                
+                statusBadge.className = 'status-badge pending';
+                statusBadge.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> Pending Verification';
+
+                // Success State after 3 seconds
+                setTimeout(() => {
+                    formCard.style.display = 'none';
+                    successView.style.display = 'block';
+                }, 3000);
+            });
+        });
+    </script>
+</body>
+</html>

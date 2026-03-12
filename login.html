@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | HealthAI</title>
+    
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-light) 0%, var(--primary-light) 100%);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Floating particles behind the form */
+        .auth-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .auth-card {
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 102, 255, 0.1);
+            width: 100%;
+            max-width: 450px;
+            padding: 3rem;
+            position: relative;
+            z-index: 10;
+            animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-header .brand {
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group.shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .auth-links {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .auth-links a {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .auth-links a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animated Background -->
+    <div class="auth-particles animated-bg"></div>
+
+    <div class="auth-card">
+        <div class="auth-header">
+            <a href="index.html" class="brand">
+                <i class="fa-solid fa-laptop-medical"></i> HealthAI
+            </a>
+            <p>Welcome back! Please login to your account.</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group" id="emailGroup">
+                <label class="form-label" for="email">Email Address</label>
+                <input type="email" id="email" class="form-control" placeholder="Enter your email" autocomplete="email">
+                <div class="form-error">Please enter a valid email address.</div>
+            </div>
+
+            <div class="form-group" id="passwordGroup">
+                <label class="form-label" for="password">Password</label>
+                <input type="password" id="password" class="form-control" placeholder="Enter your password">
+                <div class="form-error">Password is required.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                Login <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            </button>
+        </form>
+
+        <div class="auth-links">
+            <a href="#">Forgot Password?</a>
+            <span>New user? <a href="register.html">Register</a></span>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('loginForm');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                let isValid = true;
+
+                // Validate Email
+                if (!validateEmail(emailInput.value)) {
+                    showError(emailInput);
+                    isValid = false;
+                } else {
+                    removeError(emailInput);
+                }
+
+                // Validate Password
+                if (passwordInput.value.trim() === '') {
+                    showError(passwordInput);
+                    isValid = false;
+                } else {
+                    removeError(passwordInput);
+                }
+
+                if (isValid) {
+                    // Simulate successful login and redirect
+                    const btn = loginForm.querySelector('button');
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating...';
+                    btn.disabled = true;
+
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                }
+            });
+
+            function showError(inputElement) {
+                const group = inputElement.parentElement;
+                group.classList.add('error');
+                group.classList.add('shake');
+                setTimeout(() => group.classList.remove('shake'), 500);
+            }
+
+            function removeError(inputElement) {
+                inputElement.parentElement.classList.remove('error');
+            }
+        });
+    </script>
+</body>
+</html>

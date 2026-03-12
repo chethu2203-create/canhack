@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | HealthAI</title>
+
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="css/style.css" />
+
+    <style>
+      body {
+        background-color: var(--bg-light);
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        width: 280px;
+        background: var(--white);
+        border-right: 1px solid #e2e8f0;
+        padding: 2rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        height: 100vh;
+        z-index: 100;
+      }
+
+      .sidebar-brand {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--primary);
+        margin-bottom: 3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .sidebar-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        flex: 1;
+      }
+
+      .menu-item {
+        padding: 1rem;
+        border-radius: 12px;
+        color: var(--text-muted);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: var(--transition);
+      }
+
+      .menu-item:hover,
+      .menu-item.active {
+        background: var(--primary-light);
+        color: var(--primary);
+      }
+
+      .menu-item i {
+        font-size: 1.25rem;
+        width: 24px;
+        text-align: center;
+      }
+
+      .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e2e8f0;
+        margin-top: auto;
+      }
+
+      .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: var(--white);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: 700;
+        font-size: 1.25rem;
+      }
+
+      /* Main Content */
+      .main-content {
+        margin-left: 280px;
+        flex: 1;
+        padding: 2rem 3rem;
+        max-width: 1400px;
+      }
+
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2.5rem;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 1rem;
+      }
+
+      /* Dashboard Grid */
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 1.5rem;
+      }
+
+      /* Basic Cards */
+      .stat-card {
+        background: var(--white);
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        border: 1px solid #f1f5f9;
+      }
+
+      .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 1.5rem;
+      }
+
+      .bg-blue {
+        background: #e0f2fe;
+        color: #0284c7;
+      }
+      .bg-red {
+        background: #fee2e2;
+        color: #dc2626;
+      }
+      .bg-green {
+        background: #dcfce7;
+        color: #16a34a;
+      }
+
+      .stat-info h4 {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+      .stat-info h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        color: var(--text-dark);
+      }
+
+      /* Complex Panels */
+      .panel {
+        background: var(--white);
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+        border: 1px solid #f1f5f9;
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      .panel-header h3 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+
+      /* Status Badges */
+      .badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+      .badge.safe {
+        background: #dcfce7;
+        color: #16a34a;
+      }
+      .badge.warning {
+        background: #fef3c7;
+        color: #d97706;
+      }
+      .badge.danger {
+        background: #fee2e2;
+        color: #dc2626;
+      }
+
+      /* AI Risk Items */
+      .risk-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: #f8fafc;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        transition: var(--transition);
+      }
+      .risk-item:hover {
+        transform: translateX(5px);
+      }
+      .risk-info strong {
+        display: block;
+      }
+      .risk-info span {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      /* Upload Area */
+      .upload-area {
+        border: 2px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 3rem 1rem;
+        text-align: center;
+        background: #f8fafc;
+        transition: var(--transition);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+      }
+      .upload-area:hover {
+        border-color: var(--primary);
+        background: var(--primary-light);
+      }
+      .upload-area i {
+        font-size: 3rem;
+        color: var(--primary);
+      }
+
+      /* History Item */
+      .history-card {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem;
+        border: 1px solid #f1f5f9;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        align-items: center;
+      }
+      .history-card img {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+      .history-details {
+        flex: 1;
+      }
+      .history-details p {
+        margin: 0;
+        font-size: 0.85rem;
+      }
+
+      @media (max-width: 991px) {
+        .sidebar {
+          transform: translateX(-100%);
+          transition: 0.3s;
+        }
+        .sidebar.active {
+          transform: translateX(0);
+        }
+        .main-content {
+          margin-left: 0;
+          padding: 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a href="index.html" class="sidebar-brand">
+        <i class="fa-solid fa-laptop-medical"></i> HealthAI
+      </a>
+      <nav class="sidebar-menu">
+        <a href="dashboard.html" class="menu-item active">
+          <i class="fa-solid fa-chart-line"></i> Overview
+        </a>
+        <a href="symptom-checker.html" class="menu-item">
+          <i class="fa-solid fa-robot"></i> Symptom Checker
+        </a>
+        <a href="upload-report.html" class="menu-item">
+          <i class="fa-solid fa-file-medical"></i> Blood Reports
+        </a>
+        <a href="doctors.html" class="menu-item">
+          <i class="fa-solid fa-user-doctor"></i> Find Doctors
+        </a>
+        <a href="booking.html" class="menu-item">
+          <i class="fa-solid fa-calendar-check"></i> Appointments
+        </a>
+        <a href="consultation.html" class="menu-item">
+          <i class="fa-solid fa-video"></i> Consultations
+        </a>
+        <a href="summary.html" class="menu-item">
+          <i class="fa-solid fa-file-prescription"></i> Medical Records
+        </a>
+      </nav>
+
+      <div class="user-profile">
+        <div class="avatar">JD</div>
+        <div>
+          <h4 style="margin: 0; font-size: 1rem">John Doe</h4>
+          <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted)">
+            Patient ID: #89234
+          </p>
+        </div>
+        <a href="login.html" style="margin-left: auto; color: var(--danger)"
+          ><i class="fa-solid fa-sign-out-alt"></i
+        ></a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="page-header" data-aos="fade-down">
+        <div>
+          <h1>Welcome back, John!</h1>
+          <p>Here is your intelligent health overview for today.</p>
+        </div>
+        <div class="header-actions" style="display: flex; gap: 1rem">
+          <button class="btn btn-danger" onclick="triggerEmergencyAlert()">
+            <i class="fa-solid fa-triangle-exclamation"></i> Test Critical
+            Health
+          </button>
+          <a href="doctors.html" class="btn btn-primary"
+            ><i class="fa-solid fa-magnifying-glass"></i> Find Doctors</a
+          >
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Health Overview Cards -->
+        <div
+          class="stat-card"
+          style="grid-column: span 4"
+          data-aos="fade-up"
+          data-aos-delay="100"
+        >
+          <div class="stat-icon bg-blue">
+            <i class="fa-solid fa-calendar-day"></i>
+          </div>
+          <div class="stat-info">
+            <h4>Age</h4>
+            <h2>32 Years</h2>
+          </div>
+        </div>
+        <div
+          class="stat-card"
+          style="grid-column: span 4"
+          data-aos="fade-up"
+          data-aos-delay="200"
+        >
+          <div class="stat-icon bg-red">
+            <i class="fa-solid fa-droplet"></i>
+          </div>
+          <div class="stat-info">
+            <h4>Blood Group</h4>
+            <h2>O Positive</h2>
+          </div>
+        </div>
+        <div
+          class="stat-card"
+          style="grid-column: span 4"
+          data-aos="fade-up"
+          data-aos-delay="300"
+        >
+          <div class="stat-icon bg-green">
+            <i class="fa-solid fa-heart-pulse"></i>
+          </div>
+          <div class="stat-info">
+            <h4>Health Status</h4>
+            <h2 style="color: var(--success)">
+              Optimal
+              <i class="fa-solid fa-circle-check" style="font-size: 1rem"></i>
+            </h2>
+          </div>
+        </div>
+
+        <!-- AI Prediction Panel -->
+        <div
+          class="panel"
+          style="grid-column: span 8"
+          data-aos="fade-up"
+          data-aos-delay="400"
+        >
+          <div class="panel-header">
+            <h3>
+              <i class="fa-solid fa-brain text-primary"></i> AI Disease Risk
+              Predictions
+            </h3>
+            <span class="badge safe">Updated Today</span>
+          </div>
+          <!-- Interactive Chart -->
+          <div style="height: 250px; margin-bottom: 2rem">
+            <canvas id="riskChart"></canvas>
+          </div>
+
+          <div
+            class="risk-item"
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 0.5rem;
+              align-items: stretch;
+            "
+          >
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+              "
+            >
+              <div class="risk-info">
+                <strong>Type 2 Diabetes Risk</strong>
+                <span>Based on age (32), BMI (24.5), and genetics.</span>
+              </div>
+              <span class="badge safe">Low (12%)</span>
+            </div>
+            <!-- Progress Bar -->
+            <div
+              style="
+                width: 100%;
+                height: 8px;
+                background: #e2e8f0;
+                border-radius: 4px;
+                overflow: hidden;
+              "
+            >
+              <div
+                style="width: 12%; height: 100%; background: var(--success)"
+              ></div>
+            </div>
+            <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted)">
+              <i class="fa-solid fa-circle-info"></i> Tip: Maintain current
+              exercise routine to keep risk low.
+            </p>
+          </div>
+
+          <div
+            class="risk-item"
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 0.5rem;
+              align-items: stretch;
+            "
+          >
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+              "
+            >
+              <div class="risk-info">
+                <strong>Cardiovascular Health</strong>
+                <span>Based on recent EKG and Blood Pressure (120/80).</span>
+              </div>
+              <span class="badge safe">Healthy (5%)</span>
+            </div>
+            <!-- Progress Bar -->
+            <div
+              style="
+                width: 100%;
+                height: 8px;
+                background: #e2e8f0;
+                border-radius: 4px;
+                overflow: hidden;
+              "
+            >
+              <div
+                style="width: 5%; height: 100%; background: var(--success)"
+              ></div>
+            </div>
+            <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted)">
+              <i class="fa-solid fa-circle-info"></i> Tip: Sodium intake is
+              optimal. Keep it up.
+            </p>
+          </div>
+
+          <div
+            class="risk-item"
+            style="
+              border-left: 4px solid var(--warning);
+              display: flex;
+              flex-direction: column;
+              gap: 0.5rem;
+              align-items: stretch;
+            "
+          >
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+              "
+            >
+              <div class="risk-info">
+                <strong>Vitamin D Deficiency</strong>
+                <span>Based on previous blood reports.</span>
+              </div>
+              <span class="badge warning">Moderate (45%)</span>
+            </div>
+            <!-- Progress Bar -->
+            <div
+              style="
+                width: 100%;
+                height: 8px;
+                background: #e2e8f0;
+                border-radius: 4px;
+                overflow: hidden;
+              "
+            >
+              <div
+                style="width: 45%; height: 100%; background: var(--warning)"
+              ></div>
+            </div>
+            <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted)">
+              <i class="fa-solid fa-circle-info"></i> Tip: Increase morning
+              sunlight exposure to 15 mins daily.
+            </p>
+          </div>
+        </div>
+
+        <!-- Side Panels -->
+        <div
+          style="
+            grid-column: span 4;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+          "
+          data-aos="fade-up"
+          data-aos-delay="500"
+        >
+          <!-- Upload Report -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-file-arrow-up"></i> Quick Upload</h3>
+            </div>
+            <a href="upload-report.html" class="upload-area">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <div>
+                <strong>Scan New Blood Report</strong>
+                <p
+                  style="
+                    margin: 0;
+                    font-size: 0.85rem;
+                    color: var(--text-muted);
+                  "
+                >
+                  PDF, JPG or PNG
+                </p>
+              </div>
+            </a>
+          </div>
+
+          <!-- Consultation History -->
+          <div class="panel" style="flex: 1">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-history"></i> Recent Consultations</h3>
+            </div>
+
+            <div class="history-card">
+              <img
+                src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80"
+                alt="Dr"
+              />
+              <div class="history-details">
+                <strong style="display: block">Dr. Sarah Jenkins</strong>
+                <p class="text-muted">Cardiologist • 2 days ago</p>
+              </div>
+              <a
+                href="summary.html"
+                class="btn btn-primary"
+                style="padding: 0.5rem; border-radius: 8px"
+                ><i class="fa-solid fa-file-pdf"></i
+              ></a>
+            </div>
+
+            <div class="history-card">
+              <img
+                src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80"
+                alt="Dr"
+              />
+              <div class="history-details">
+                <strong style="display: block">Dr. Michael Chen</strong>
+                <p class="text-muted">General Physician • 1 month ago</p>
+              </div>
+              <a
+                href="summary.html"
+                class="btn btn-primary"
+                style="padding: 0.5rem; border-radius: 8px"
+                ><i class="fa-solid fa-file-pdf"></i
+              ></a>
+            </div>
+
+            <a
+              href="booking.html"
+              class="btn btn-outline"
+              style="width: 100%; margin-top: 1rem"
+              >View All Records</a
+            >
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+      // Init Chart.js for AI Predictions
+      document.addEventListener("DOMContentLoaded", () => {
+        const ctx = document.getElementById("riskChart").getContext("2d");
+
+        // Create gradient
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, "rgba(0, 102, 255, 0.5)");
+        gradient.addColorStop(1, "rgba(0, 102, 255, 0.05)");
+
+        new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
+            datasets: [
+              {
+                label: "Overall Health Score (AI Generated)",
+                data: [75, 80, 82, 85, 84, 88, 92],
+                backgroundColor: gradient,
+                borderColor: "#0066ff",
+                borderWidth: 3,
+                pointBackgroundColor: "#ffffff",
+                pointBorderColor: "#0066ff",
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                fill: true,
+                tension: 0.4, // Smooth curves
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: "#1f2937",
+                padding: 10,
+                titleFont: { family: "Inter", size: 14 },
+                bodyFont: { family: "Inter", size: 13 },
+              },
+            },
+            scales: {
+              y: {
+                beginAtZero: false,
+                min: 60,
+                max: 100,
+                grid: { color: "#f1f5f9", drawBorder: false },
+              },
+              x: {
+                grid: { display: false, drawBorder: false },
+              },
+            },
+          },
+        });
+      });
+    </script>
+  </body>
+</html>

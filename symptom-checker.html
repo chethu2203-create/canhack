@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Symptom Checker | HealthAI</title>
+
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="css/style.css" />
+
+    <style>
+      body {
+        background-color: var(--bg-light);
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        width: 280px;
+        background: var(--white);
+        border-right: 1px solid #e2e8f0;
+        padding: 2rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        height: 100vh;
+        z-index: 100;
+      }
+      .sidebar-brand {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--primary);
+        margin-bottom: 3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .sidebar-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        flex: 1;
+      }
+      .menu-item {
+        padding: 1rem;
+        border-radius: 12px;
+        color: var(--text-muted);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: var(--transition);
+      }
+      .menu-item:hover,
+      .menu-item.active {
+        background: var(--primary-light);
+        color: var(--primary);
+      }
+      .menu-item i {
+        font-size: 1.25rem;
+        width: 24px;
+        text-align: center;
+      }
+
+      .main-content {
+        margin-left: 280px;
+        flex: 1;
+        padding: 2rem 3rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .symptom-chip {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        border-radius: 50px;
+        cursor: pointer;
+        user-select: none;
+        transition: var(--transition);
+      }
+
+      .symptom-chip:hover {
+        background: #e2e8f0;
+      }
+
+      .symptom-chip input:checked + span {
+        font-weight: bold;
+      }
+
+      .emergency-chip {
+        background: #fee2e2;
+        border-color: #fca5a5;
+        color: var(--danger);
+      }
+
+      .emergency-chip:hover {
+        background: #fecaca;
+      }
+
+      /* Emergency Modal */
+      #emergencyAlertModal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(220, 38, 38, 0.9);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+        backdrop-filter: blur(10px);
+      }
+
+      .emergency-card {
+        background: var(--white);
+        padding: 4rem;
+        border-radius: 20px;
+        text-align: center;
+        max-width: 600px;
+        width: 90%;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      .emergency-pulse {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: rgba(220, 38, 38, 0.1);
+        color: var(--danger);
+        font-size: 4rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto 2rem;
+        animation: pulse-danger 1.5s infinite;
+      }
+
+      @keyframes pulse-danger {
+        0% {
+          box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4);
+        }
+        70% {
+          box-shadow: 0 0 0 40px rgba(220, 38, 38, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+        }
+      }
+
+      @keyframes popIn {
+        from {
+          transform: scale(0.8);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a href="landing.html" class="sidebar-brand">
+        <i class="fa-solid fa-laptop-medical"></i> HealthAI
+      </a>
+      <nav class="sidebar-menu">
+        <a href="dashboard.html" class="menu-item">
+          <i class="fa-solid fa-chart-line"></i> Overview
+        </a>
+        <a href="symptom-checker.html" class="menu-item active">
+          <i class="fa-solid fa-robot"></i> Symptom Checker
+        </a>
+        <a href="upload-report.html" class="menu-item">
+          <i class="fa-solid fa-file-medical"></i> Blood Reports
+        </a>
+        <a href="doctors.html" class="menu-item">
+          <i class="fa-solid fa-user-doctor"></i> Find Doctors
+        </a>
+        <a href="booking.html" class="menu-item">
+          <i class="fa-solid fa-calendar-check"></i> Appointments
+        </a>
+        <a href="consultation.html" class="menu-item">
+          <i class="fa-solid fa-video"></i> Consultations
+        </a>
+        <a href="summary.html" class="menu-item">
+          <i class="fa-solid fa-file-prescription"></i> Medical Records
+        </a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="container" style="max-width: 800px; padding-top: 2rem">
+        <div style="text-align: center; margin-bottom: 3rem">
+          <h2>AI Symptom Checker</h2>
+          <p>
+            Describe your symptoms and our AI will provide a preliminary
+            analysis.
+          </p>
+        </div>
+
+        <div class="card" id="symptomFormCard">
+          <form onsubmit="handleSymptomCheck(event)">
+            <div class="form-group">
+              <label class="form-label" style="font-size: 1.1rem"
+                >Select your symptoms</label
+              >
+              <div
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  gap: 0.5rem;
+                  margin-top: 1rem;
+                "
+              >
+                <label class="symptom-chip">
+                  <input
+                    type="checkbox"
+                    value="fever"
+                    style="margin-right: 0.5rem"
+                  /><span>Fever</span>
+                </label>
+                <label class="symptom-chip">
+                  <input
+                    type="checkbox"
+                    value="headache"
+                    style="margin-right: 0.5rem"
+                  /><span>Headache</span>
+                </label>
+                <label class="symptom-chip">
+                  <input
+                    type="checkbox"
+                    value="cough"
+                    style="margin-right: 0.5rem"
+                  /><span>Cough</span>
+                </label>
+                <label class="symptom-chip">
+                  <input
+                    type="checkbox"
+                    value="fatigue"
+                    style="margin-right: 0.5rem"
+                  /><span>Fatigue</span>
+                </label>
+                <label class="symptom-chip">
+                  <input
+                    type="checkbox"
+                    value="body_pain"
+                    style="margin-right: 0.5rem"
+                  /><span>Body Pain</span>
+                </label>
+                <label class="symptom-chip emergency-chip">
+                  <input
+                    type="checkbox"
+                    value="chest_pain"
+                    id="emergencySymptom"
+                    style="margin-right: 0.5rem"
+                  /><span>Severe Chest Pain</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group mt-4">
+              <label class="form-label"
+                >How long have you been experiencing these?</label
+              >
+              <select class="form-control" required>
+                <option value="">Select duration</option>
+                <option>Less than 24 hours</option>
+                <option>1-3 days</option>
+                <option>More than a week</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Additional notes (optional)</label>
+              <textarea
+                class="form-control"
+                rows="3"
+                placeholder="Any other details..."
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              id="analyzeBtn"
+              class="btn btn-primary"
+              style="width: 100%; padding: 1rem; font-size: 1.1rem"
+            >
+              <i class="fa-solid fa-robot"></i> Run AI Analysis
+            </button>
+          </form>
+        </div>
+
+        <!-- Analysis Result -->
+        <div id="symptomResultCard" style="display: none; width: 100%">
+          <div class="card" style="border-top: 5px solid var(--secondary)">
+            <h3 style="color: var(--primary-dark)">
+              <i class="fa-solid fa-clipboard-list"></i> AI Preliminary
+              Assessment
+            </h3>
+
+            <div
+              style="
+                background: var(--primary-light);
+                padding: 1.5rem;
+                border-radius: 12px;
+                margin: 1.5rem 0;
+              "
+            >
+              <p
+                style="margin: 0; font-weight: 600; color: var(--primary-dark)"
+              >
+                Possible Conditions:
+              </p>
+              <ul
+                style="
+                  margin-top: 0.5rem;
+                  padding-left: 1.5rem;
+                  color: var(--text-dark);
+                "
+              >
+                <li>Viral Infection / Influenza (75% match)</li>
+                <li>Common Cold (40% match)</li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 style="margin-bottom: 0.5rem">Recommended Precautions</h4>
+              <ul style="padding-left: 1.5rem; margin-bottom: 1.5rem">
+                <li>Rest and hydrate frequently.</li>
+                <li>Monitor temperature over the next 24 hours.</li>
+                <li>Take over-the-counter paracetamol for fever if needed.</li>
+              </ul>
+            </div>
+
+            <div
+              style="
+                background: #f8fafc;
+                padding: 1.5rem;
+                border-radius: 12px;
+                border: 1px solid #e2e8f0;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+              "
+            >
+              <div>
+                <h4 style="margin: 0">Recommended Specialist</h4>
+                <p style="margin: 0; font-size: 0.9rem">General Physician</p>
+              </div>
+              <a href="doctors.html" class="btn btn-primary">Find Doctor</a>
+            </div>
+
+            <button
+              class="btn btn-outline mt-4"
+              style="width: 100%"
+              onclick="resetForm()"
+            >
+              Check New Symptoms
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Global Emergency Modal -->
+    <div id="emergencyAlertModal">
+      <div class="emergency-card">
+        <div class="emergency-pulse">
+          <i class="fa-solid fa-truck-medical"></i>
+        </div>
+        <h1
+          style="color: var(--danger); font-size: 2.5rem; margin-bottom: 1rem"
+        >
+          MEDICAL EMERGENCY DETECTED
+        </h1>
+        <p style="font-size: 1.2rem; margin-bottom: 2rem">
+          Severe chest pain is a critical symptom matching heart attack
+          protocols.
+        </p>
+
+        <div
+          style="
+            background: var(--bg-light);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+          "
+        >
+          <h3 style="margin-bottom: 1rem">
+            <i class="fa-solid fa-phone"></i> Dial Emergency Systems Immediately
+          </h3>
+          <p
+            style="
+              margin: 0;
+              font-size: 2rem;
+              font-weight: 800;
+              color: var(--danger);
+              letter-spacing: 2px;
+            "
+          >
+            911
+          </p>
+        </div>
+
+        <div style="text-align: left; margin-bottom: 2rem">
+          <h4>Nearest Hospitals:</h4>
+          <ul style="padding-left: 1rem">
+            <li><strong>City General Hospital</strong> (0.8 miles away)</li>
+            <li><strong>St. Jude's Medical Center</strong> (2.1 miles away)</li>
+          </ul>
+        </div>
+
+        <button
+          class="btn btn-outline"
+          style="width: 100%; border-color: #cbd5e1; color: var(--text-muted)"
+          onclick="closeEmergencyDialog()"
+        >
+          I understand, close alert
+        </button>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+      function triggerEmergencyDialog() {
+        document.getElementById("emergencyAlertModal").style.display = "flex";
+      }
+
+      function closeEmergencyDialog() {
+        document.getElementById("emergencyAlertModal").style.display = "none";
+        // uncheck the emergency symptom if they close it so they can proceed with other tests
+        document.getElementById("emergencySymptom").checked = false;
+      }
+
+      function handleSymptomCheck(e) {
+        e.preventDefault();
+
+        // Check if emergency is selected
+        const emergencyChecked =
+          document.getElementById("emergencySymptom").checked;
+        if (emergencyChecked) {
+          triggerEmergencyDialog();
+          return;
+        }
+
+        const btn = document.getElementById("analyzeBtn");
+        btn.innerHTML =
+          '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
+        btn.disabled = true;
+
+        setTimeout(() => {
+          btn.innerHTML = '<i class="fa-solid fa-robot"></i> Run AI Analysis';
+          btn.disabled = false;
+          document.getElementById("symptomFormCard").style.display = "none";
+          document.getElementById("symptomResultCard").style.display = "block";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }, 1500);
+      }
+
+      function resetForm() {
+        document.getElementById("symptomFormCard").style.display = "block";
+        document.getElementById("symptomResultCard").style.display = "none";
+        // Uncheck all boxes
+        document
+          .querySelectorAll('input[type="checkbox"]')
+          .forEach((cb) => (cb.checked = false));
+        document.querySelector("form").reset();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    </script>
+  </body>
+</html>

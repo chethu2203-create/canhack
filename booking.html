@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment | HealthAI</title>
+    
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    <style>
+        body { background-color: var(--bg-light); display: flex; min-height: 100vh; }
+        
+        .sidebar { width: 280px; background: var(--white); border-right: 1px solid #e2e8f0; padding: 2rem 1.5rem; display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100; }
+        .sidebar-brand { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 3rem; display: flex; align-items: center; gap: 0.75rem; }
+        .sidebar-menu { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
+        .menu-item { padding: 1rem; border-radius: 12px; color: var(--text-muted); font-weight: 500; display: flex; align-items: center; gap: 1rem; transition: var(--transition); }
+        .menu-item:hover, .menu-item.active { background: var(--primary-light); color: var(--primary); }
+        .menu-item i { font-size: 1.25rem; width: 24px; text-align: center; }
+
+        .main-content { margin-left: 280px; flex: 1; padding: 2rem 3rem; max-width: 1000px; display: flex; flex-direction: column; justify-content: center; }
+
+        .booking-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+            border: 1px solid #f1f5f9;
+        }
+
+        .booking-header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Status Tracker UI */
+        .status-tracker {
+            display: none;
+            background: #f8fafc;
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .status-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .status-steps::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            right: 10%;
+            height: 4px;
+            background: #e2e8f0;
+            z-index: 1;
+            transform: translateY(-50%);
+            border-radius: 4px;
+        }
+        
+        .progress-line {
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            height: 4px;
+            background: var(--success);
+            z-index: 2;
+            transform: translateY(-50%);
+            width: 0%;
+            transition: width 1s ease-in-out;
+            border-radius: 4px;
+        }
+
+        .step {
+            position: relative;
+            z-index: 3;
+            background: var(--white);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 4px solid #e2e8f0;
+            font-size: 1.25rem;
+            color: #94a3b8;
+            transition: all 0.5s;
+        }
+        .step.active {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+            box-shadow: 0 0 0 5px rgba(0, 102, 255, 0.1);
+        }
+        .step.completed {
+            border-color: var(--success);
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .step-label {
+            position: absolute;
+            top: 60px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            color: var(--text-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <a href="index.html" class="sidebar-brand">
+            <i class="fa-solid fa-laptop-medical"></i> HealthAI
+        </a>
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fa-solid fa-chart-line"></i> Overview
+            </a>
+            <a href="upload-report.html" class="menu-item">
+                <i class="fa-solid fa-file-medical"></i> Blood Reports
+            </a>
+            <a href="doctors.html" class="menu-item">
+                <i class="fa-solid fa-user-doctor"></i> Find Doctors
+            </a>
+            <a href="booking.html" class="menu-item active">
+                <i class="fa-solid fa-calendar-check"></i> Appointments
+            </a>
+            <a href="consultation.html" class="menu-item">
+                <i class="fa-solid fa-video"></i> Consultations
+            </a>
+            <a href="summary.html" class="menu-item">
+                <i class="fa-solid fa-file-prescription"></i> Medical Records
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="booking-card" id="bookingFormContainer" data-aos="fade-up">
+            <div class="booking-header">
+                <h2><i class="fa-regular fa-calendar-plus text-primary"></i> Request Appointment</h2>
+                <p>Fill out the details below to request a secure online consultation.</p>
+            </div>
+
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label class="form-label">Select Doctor</label>
+                    <select class="form-control" id="doctorSelect" required>
+                        <option value="">-- Choose a Specialist --</option>
+                        <option value="1">Dr. Sarah Jenkins (Cardiologist)</option>
+                        <option value="2">Dr. Michael Chen (General Physician)</option>
+                        <option value="3">Dr. Jane Roberts (Neurologist)</option>
+                        <option value="4">Dr. Alan Turing (Pediatrician)</option>
+                    </select>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Preferred Date</label>
+                        <input type="date" class="form-control" id="dateInput" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Preferred Time</label>
+                        <input type="time" class="form-control" id="timeInput" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Reason for Consultation</label>
+                    <textarea class="form-control" rows="4" placeholder="Briefly describe your symptoms or reason for visit..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;">Submit Request <i class="fa-solid fa-paper-plane"></i></button>
+            </form>
+        </div>
+
+        <div class="status-tracker" id="statusTracker">
+            <h3 style="margin-bottom: 2rem;">Appointment Status</h3>
+            
+            <div class="status-steps">
+                <div class="progress-line" id="progressLine"></div>
+                
+                <div class="step completed" id="step1">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span class="step-label">Requested</span>
+                </div>
+                
+                <div class="step active" id="step2">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <span class="step-label">Pending Approval</span>
+                </div>
+                
+                <div class="step" id="step3">
+                    <i class="fa-solid fa-check"></i>
+                    <span class="step-label">Accepted</span>
+                </div>
+            </div>
+
+            <div id="statusMessage" style="margin-top: 3rem;">
+                <h4 style="color: var(--primary);">Waiting for Doctor's Approval...</h4>
+                <p class="text-muted">The doctor is reviewing your request on our decentralized network. Usually takes 1-2 minutes.</p>
+            </div>
+            
+            <a href="consultation.html" id="joinCallBtn" class="btn btn-primary mt-4" style="display: none; padding: 1rem 2rem;">
+                Join Consultation Room <i class="fa-solid fa-video"></i>
+            </a>
+        </div>
+
+    </main>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dateInput = document.getElementById('dateInput');
+            // Set min date to today
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.setAttribute('min', today);
+
+            const form = document.getElementById('bookingForm');
+            const formContainer = document.getElementById('bookingFormContainer');
+            const statusTracker = document.getElementById('statusTracker');
+            const progressLine = document.getElementById('progressLine');
+            const step2 = document.getElementById('step2');
+            const step3 = document.getElementById('step3');
+            const statusMessage = document.getElementById('statusMessage');
+            const joinCallBtn = document.getElementById('joinCallBtn');
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                // Show tracking UI
+                formContainer.style.display = 'none';
+                statusTracker.style.display = 'block';
+                
+                // Simulate workflow
+                // Stage 1: Pending (50% progress)
+                progressLine.style.width = '40%';
+                
+                // Stage 2: Accepted after 3 seconds
+                setTimeout(() => {
+                    progressLine.style.width = '100%';
+                    
+                    step2.classList.remove('active');
+                    step2.classList.add('completed');
+                    step2.innerHTML = '<i class="fa-solid fa-check"></i><span class="step-label">Reviewed</span>';
+                    
+                    step3.classList.add('completed');
+                    step3.classList.add('active'); // Add active for scale effect
+                    
+                    statusMessage.innerHTML = `
+                        <h4 style="color: var(--success);"><i class="fa-regular fa-circle-check"></i> Appointment Accepted!</h4>
+                        <p class="text-muted">Your consultation has been confirmed. You can now enter the waiting room.</p>
+                    `;
+                    
+                    joinCallBtn.style.display = 'inline-flex';
+                }, 3000);
+            });
+        });
+    </script>
+</body>
+</html>

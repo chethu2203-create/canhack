@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telemedicine Consultation | HealthAI</title>
+    
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    <style>
+        body { background-color: #0f172a; color: white; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+        /* Top Navbar for Call */
+        .call-nav {
+            background: rgba(15, 23, 42, 0.9);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .main-workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Video Area */
+        .video-area {
+            flex: 1;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .main-video {
+            flex: 1;
+            background: #1e293b url('https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80') center/cover;
+            border-radius: 16px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+        
+        .main-video::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 20%);
+        }
+
+        .self-video {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 250px;
+            height: 150px;
+            background: #334155;
+            border-radius: 12px;
+            border: 3px solid rgba(255,255,255,0.2);
+            z-index: 10;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            padding: 1rem;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 50px;
+            width: fit-content;
+            margin: 0 auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .ctrl-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.25rem;
+            transition: var(--transition);
+        }
+
+        .ctrl-btn:hover { background: rgba(255,255,255,0.2); }
+        .ctrl-btn.off { background: var(--danger); }
+        .ctrl-btn.end { background: var(--danger); width: auto; padding: 0 1.5rem; border-radius: 25px; font-weight: 600; gap: 0.5rem; }
+
+        /* Sidebar/Chat */
+        .call-sidebar {
+            width: 350px;
+            background: #1e293b;
+            border-left: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: var(--transition);
+        }
+        .tab.active {
+            border-bottom-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .msg { max-width: 85%; padding: 0.75rem 1rem; border-radius: 12px; font-size: 0.9rem; }
+        .msg.received { background: #334155; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg.sent { background: var(--primary); align-self: flex-end; border-bottom-right-radius: 2px; }
+
+        .chat-input-area {
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.5);
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .chat-input-area input {
+            flex: 1;
+            background: #334155;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 20px;
+            outline: none;
+        }
+        
+        .chat-input-area button {
+            background: var(--secondary);
+            color: var(--text-dark);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* AI Assistant Indicator */
+        .ai-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 195, 255, 0.15);
+            border: 1px solid var(--secondary);
+            color: var(--secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            backdrop-filter: blur(5px);
+        }
+
+        /* End Session Modal */
+        #endModal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--white);
+            color: var(--text-dark);
+            padding: 3rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            max-width: 500px;
+            animation: slideInUp 0.4s ease-out;
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav class="call-nav">
+        <div class="brand" style="color: white;">
+            <i class="fa-solid fa-laptop-medical"></i> HealthAI
+        </div>
+        <div style="font-weight: 500; font-size: 1.1rem; display: flex; align-items: center; gap: 10px;">
+            <div style="width: 10px; height: 10px; background: var(--danger); border-radius: 50%; animation: pulse 2s infinite;"></div> 04:23
+        </div>
+        <div>
+            <span style="background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: 20px;"><i class="fa-solid fa-lock text-success"></i> End-to-End Encrypted</span>
+        </div>
+    </nav>
+
+    <div class="main-workspace">
+        
+        <div class="video-area">
+            <div class="main-video">
+                <div class="ai-indicator">
+                    <i class="fa-solid fa-wave-square"></i> AI Transcribing & Analyzing...
+                </div>
+                
+                <div style="position: absolute; bottom: 20px; left: 20px; z-index: 10; font-size: 1.25rem; font-weight: 600;">
+                    Dr. Sarah Jenkins
+                </div>
+
+                <div class="self-video">
+                    <i class="fa-solid fa-user" style="font-size: 3rem; color: #94a3b8;"></i>
+                    <div style="position: absolute; bottom: 5px; left: 10px; font-size: 0.8rem;">You</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="ctrl-btn" id="micBtn"><i class="fa-solid fa-microphone"></i></button>
+                <button class="ctrl-btn" id="videoBtn"><i class="fa-solid fa-video"></i></button>
+                <button class="ctrl-btn"><i class="fa-solid fa-desktop"></i></button>
+                <button class="ctrl-btn end" id="endCallBtn"><i class="fa-solid fa-phone-slash"></i> End Consultation</button>
+            </div>
+        </div>
+
+        <div class="call-sidebar">
+            <div class="tabs">
+                <div class="tab active">Call Chat</div>
+                <div class="tab">Vitals Info</div>
+            </div>
+
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="msg received">
+                        <strong>Dr. Jenkins:</strong> Hello John, how are you feeling today?
+                    </div>
+                    <div class="msg sent">
+                        Hi Doctor, I've had some chest tightness recently.
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" placeholder="Type a message...">
+                    <button><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal -->
+    <div id="endModal">
+        <div class="modal-content">
+            <div style="font-size: 4rem; color: var(--success); margin-bottom: 1rem;"><i class="fa-regular fa-circle-check"></i></div>
+            <h2 style="color: var(--text-dark); margin-bottom: 0.5rem;">Consultation Ended</h2>
+            <p class="text-muted" style="margin-bottom: 2rem;">The securely encrypted session has ended. AI is now generating your comprehensive medical summary.</p>
+            
+            <a href="summary.html" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;">
+                Generate Consultation Summary <i class="fa-solid fa-file-pdf"></i>
+            </a>
+            
+            <a href="dashboard.html" class="btn btn-outline mt-4" style="width: 100%;">Return to Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // End Call logic
+            const endCallBtn = document.getElementById('endCallBtn');
+            const endModal = document.getElementById('endModal');
+            
+            endCallBtn.addEventListener('click', () => {
+                endModal.style.display = 'flex';
+            });
+
+            // Toggle Toggles
+            const micBtn = document.getElementById('micBtn');
+            const videoBtn = document.getElementById('videoBtn');
+            
+            micBtn.addEventListener('click', function() {
+                this.classList.toggle('off');
+                const i = this.querySelector('i');
+                if(this.classList.contains('off')) {
+                    i.classList.remove('fa-microphone');
+                    i.classList.add('fa-microphone-slash');
+                } else {
+                    i.classList.remove('fa-microphone-slash');
+                    i.classList.add('fa-microphone');
+                }
+            });
+
+            videoBtn.addEventListener('click', function() {
+                this.classList.toggle('off');
+                const i = this.querySelector('i');
+                if(this.classList.contains('off')) {
+                    i.classList.remove('fa-video');
+                    i.classList.add('fa-video-slash');
+                } else {
+                    i.classList.remove('fa-video-slash');
+                    i.classList.add('fa-video');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

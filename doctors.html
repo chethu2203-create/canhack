@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Doctors | HealthAI</title>
+    
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    <style>
+        body { background-color: var(--bg-light); display: flex; min-height: 100vh; }
+
+        /* Sidebar */
+        .sidebar { width: 280px; background: var(--white); border-right: 1px solid #e2e8f0; padding: 2rem 1.5rem; display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100; }
+        .sidebar-brand { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 3rem; display: flex; align-items: center; gap: 0.75rem; }
+        .sidebar-menu { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
+        .menu-item { padding: 1rem; border-radius: 12px; color: var(--text-muted); font-weight: 500; display: flex; align-items: center; gap: 1rem; transition: var(--transition); }
+        .menu-item:hover, .menu-item.active { background: var(--primary-light); color: var(--primary); }
+        .menu-item i { font-size: 1.25rem; width: 24px; text-align: center; }
+
+        .main-content { margin-left: 280px; flex: 1; padding: 2rem 3rem; max-width: 1400px; }
+
+        /* Filter Section */
+        .filter-section {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            border: 1px solid #f1f5f9;
+        }
+
+        .filter-btn {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 0.5rem 1.25rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        /* Doctor Grid */
+        .doctors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .doctor-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            transition: var(--transition);
+            border: 1px solid #f1f5f9;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .doctor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .verified-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--success);
+            color: var(--white);
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            box-shadow: 0 2px 5px rgba(22, 163, 74, 0.3);
+        }
+
+        .doc-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 1.5rem;
+            border: 4px solid var(--primary-light);
+        }
+
+        .doc-name { font-size: 1.25rem; margin-bottom: 0.25rem; color: var(--text-dark); }
+        .doc-spec { color: var(--primary); font-weight: 500; margin-bottom: 1rem; }
+        
+        .doc-info { margin-bottom: 1.5rem; }
+        .doc-info p { margin-bottom: 0.25rem; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+
+        .rating { color: var(--warning); margin-bottom: 1rem; font-size: 0.9rem;}
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <a href="index.html" class="sidebar-brand">
+            <i class="fa-solid fa-laptop-medical"></i> HealthAI
+        </a>
+        <nav class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fa-solid fa-chart-line"></i> Overview
+            </a>
+            <a href="upload-report.html" class="menu-item">
+                <i class="fa-solid fa-file-medical"></i> Blood Reports
+            </a>
+            <a href="doctors.html" class="menu-item active">
+                <i class="fa-solid fa-user-doctor"></i> Find Doctors
+            </a>
+            <a href="booking.html" class="menu-item">
+                <i class="fa-solid fa-calendar-check"></i> Appointments
+            </a>
+            <a href="consultation.html" class="menu-item">
+                <i class="fa-solid fa-video"></i> Consultations
+            </a>
+            <a href="summary.html" class="menu-item">
+                <i class="fa-solid fa-file-prescription"></i> Medical Records
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header" data-aos="fade-down">
+            <div>
+                <h1>Blockchain Verified Doctors</h1>
+                <p>Consult with top specialists from around the world, verified securely on the blockchain.</p>
+            </div>
+        </div>
+
+        <div class="filter-section" data-aos="fade-up">
+            <strong style="margin-right: 1rem;"><i class="fa-solid fa-filter"></i> Filter by:</strong>
+            <button class="filter-btn active" data-filter="all">All Specialists</button>
+            <button class="filter-btn" data-filter="cardiology">Cardiology</button>
+            <button class="filter-btn" data-filter="neurology">Neurology</button>
+            <button class="filter-btn" data-filter="pediatrics">Pediatrics</button>
+            <button class="filter-btn" data-filter="general">General Medicine</button>
+        </div>
+
+        <div class="doctors-grid" id="doctorsGrid">
+            
+            <!-- Doctor 1 -->
+            <div class="doctor-card" data-category="cardiology" data-aos="fade-up" data-aos-delay="100">
+                <div class="verified-badge"><i class="fa-solid fa-link"></i> Verified</div>
+                <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="Doctor" class="doc-image">
+                <h3 class="doc-name">Dr. Sarah Jenkins</h3>
+                <div class="doc-spec">Cardiologist</div>
+                <div class="rating">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i> (4.8)
+                </div>
+                <div class="doc-info">
+                    <p><i class="fa-solid fa-hospital"></i> Crypto Care Hospital</p>
+                    <p><i class="fa-solid fa-briefcase-medical"></i> 12 Years Experience</p>
+                </div>
+                <a href="booking.html" class="btn btn-primary" style="width: 100%;">Book Appointment</a>
+            </div>
+
+            <!-- Doctor 2 -->
+            <div class="doctor-card" data-category="general" data-aos="fade-up" data-aos-delay="200">
+                <div class="verified-badge"><i class="fa-solid fa-link"></i> Verified</div>
+                <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="Doctor" class="doc-image">
+                <h3 class="doc-name">Dr. Michael Chen</h3>
+                <div class="doc-spec">General Physician</div>
+                <div class="rating">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> (5.0)
+                </div>
+                <div class="doc-info">
+                    <p><i class="fa-solid fa-hospital"></i> Central City Hospital</p>
+                    <p><i class="fa-solid fa-briefcase-medical"></i> 8 Years Experience</p>
+                </div>
+                <a href="booking.html" class="btn btn-primary" style="width: 100%;">Book Appointment</a>
+            </div>
+
+            <!-- Doctor 3 -->
+            <div class="doctor-card" data-category="neurology" data-aos="fade-up" data-aos-delay="300">
+                <div class="verified-badge"><i class="fa-solid fa-link"></i> Verified</div>
+                <img src="https://images.unsplash.com/photo-1594824436998-d50d6ff98ebc?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="Doctor" class="doc-image">
+                <h3 class="doc-name">Dr. Jane Roberts</h3>
+                <div class="doc-spec">Neurologist</div>
+                <div class="rating">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i> (4.0)
+                </div>
+                <div class="doc-info">
+                    <p><i class="fa-solid fa-hospital"></i> Brain & Spine Center</p>
+                    <p><i class="fa-solid fa-briefcase-medical"></i> 15 Years Experience</p>
+                </div>
+                <a href="booking.html" class="btn btn-primary" style="width: 100%;">Book Appointment</a>
+            </div>
+
+            <!-- Doctor 4 -->
+            <div class="doctor-card" data-category="pediatrics" data-aos="fade-up" data-aos-delay="400">
+                <div class="verified-badge"><i class="fa-solid fa-link"></i> Verified</div>
+                <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="Doctor" class="doc-image">
+                <h3 class="doc-name">Dr. Alan Turing</h3>
+                <div class="doc-spec">Pediatrician</div>
+                <div class="rating">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i> (4.7)
+                </div>
+                <div class="doc-info">
+                    <p><i class="fa-solid fa-hospital"></i> KidsCare Clinic</p>
+                    <p><i class="fa-solid fa-briefcase-medical"></i> 10 Years Experience</p>
+                </div>
+                <a href="booking.html" class="btn btn-primary" style="width: 100%;">Book Appointment</a>
+            </div>
+            
+            <!-- Doctor 5 -->
+            <div class="doctor-card" data-category="cardiology" data-aos="fade-up" data-aos-delay="100">
+                <div class="verified-badge"><i class="fa-solid fa-link"></i> Verified</div>
+                <img src="https://images.unsplash.com/photo-1537368910025-702800d143c7?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="Doctor" class="doc-image">
+                <h3 class="doc-name">Dr. Richard Palmer</h3>
+                <div class="doc-spec">Cardiovascular Surgeon</div>
+                <div class="rating">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> (4.9)
+                </div>
+                <div class="doc-info">
+                    <p><i class="fa-solid fa-hospital"></i> Heart Health Institute</p>
+                    <p><i class="fa-solid fa-briefcase-medical"></i> 20 Years Experience</p>
+                </div>
+                <a href="booking.html" class="btn btn-primary" style="width: 100%;">Book Appointment</a>
+            </div>
+
+            <!-- Doctor 6 -->
+            <div class="doctor-card" data-category="general" data-aos="fade-up" data-aos-delay="200">
+                <div class="verified-badge"><i class="fa-solid fa-link"></i> Verified</div>
+                <img src="https://images.unsplash.com/photo-1622902046580-2b47f47f5471?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="Doctor" class="doc-image">
+                <h3 class="doc-name">Dr. Emily Stone</h3>
+                <div class="doc-spec">Family Medicine</div>
+                <div class="rating">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i> (4.2)
+                </div>
+                <div class="doc-info">
+                    <p><i class="fa-solid fa-hospital"></i> City General</p>
+                    <p><i class="fa-solid fa-briefcase-medical"></i> 5 Years Experience</p>
+                </div>
+                <a href="booking.html" class="btn btn-primary" style="width: 100%;">Book Appointment</a>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const doctorCards = document.querySelectorAll('.doctor-card');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Update active button
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const filterValue = btn.getAttribute('data-filter');
+
+                    doctorCards.forEach(card => {
+                        if (filterValue === 'all' || card.getAttribute('data-category') === filterValue) {
+                            card.style.display = 'block';
+                            // Re-trigger AOS slightly
+                            card.classList.remove('aos-animate');
+                            setTimeout(() => { card.classList.add('aos-animate'); }, 50);
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

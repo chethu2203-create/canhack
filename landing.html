@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Healthcare | Experience the Future of Medicine</title>
+
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/animations.css" />
+
+    <style>
+      /* Hero Section Styling */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding-top: 80px;
+      }
+      .hero-content {
+        flex: 1;
+        z-index: 10;
+      }
+      .hero-title {
+        font-size: 4rem;
+        color: var(--primary-dark);
+        margin-bottom: 1.5rem;
+        background: linear-gradient(
+          135deg,
+          var(--primary-dark),
+          var(--secondary)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .hero-image {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        z-index: 10;
+      }
+      .hero-image img {
+        max-width: 100%;
+        height: auto;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        animation: slideInUp 1s ease-out;
+      }
+
+      /* Features Section */
+      .features {
+        background-color: var(--white);
+      }
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 4rem;
+      }
+      .feature-card {
+        text-align: center;
+        padding: 3rem 2rem;
+        background: var(--white);
+        border-radius: var(--border-radius);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+        border: 1px solid #f1f5f9;
+        transition: var(--transition);
+      }
+      .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      }
+      .feature-icon {
+        font-size: 3rem;
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+        display: inline-block;
+        padding: 1.5rem;
+        background: var(--primary-light);
+        border-radius: 50%;
+        transition: var(--transition);
+      }
+      .feature-card:hover .feature-icon {
+        transform: scale(1.1) rotate(5deg);
+        background: var(--primary);
+        color: var(--white);
+      }
+
+      /* About Section */
+      .about {
+        background-color: var(--bg-light);
+      }
+      .about-container {
+        display: flex;
+        align-items: center;
+        gap: 4rem;
+      }
+      .about-content {
+        flex: 1;
+      }
+      .about-image {
+        flex: 1;
+        position: relative;
+      }
+      .about-image img {
+        width: 100%;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+      }
+      .stat-box {
+        position: absolute;
+        bottom: -20px;
+        right: -20px;
+        background: var(--white);
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      .stat-box i {
+        font-size: 2rem;
+        color: var(--success);
+      }
+
+      @media (max-width: 991px) {
+        .hero,
+        .about-container {
+          flex-direction: column;
+          text-align: center;
+        }
+        .hero-title {
+          font-size: 3rem;
+        }
+        .hero-content {
+          margin-bottom: 3rem;
+        }
+        .stat-box {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar relative-nav">
+      <div class="nav-container">
+        <a href="landing.html" class="brand">
+          <i class="fa-solid fa-laptop-medical"></i> HealthAI
+        </a>
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#about">About</a>
+          <a href="doctors.html">Find Doctors</a>
+          <a
+            href="login.html"
+            class="btn btn-primary"
+            style="padding: 0.5rem 1.25rem"
+            >Login</a
+          >
+          <a
+            href="register.html"
+            class="btn btn-outline"
+            style="padding: 0.5rem 1.25rem"
+            >Register</a
+          >
+        </div>
+        <div class="mobile-menu-btn">
+          <i class="fa-solid fa-bars"></i>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero animated-bg">
+      <div
+        class="container"
+        style="display: flex; align-items: center; flex-wrap: wrap"
+      >
+        <div class="hero-content" data-aos="fade-right">
+          <h1 class="hero-title">
+            AI Healthcare with Blockchain & Cybersecurity
+          </h1>
+          <p class="mb-4" style="font-size: 1.2rem; max-width: 500px">
+            Experience the future of medicine. Predict health risks, consult
+            verified professionals, and secure your medical history with our
+            advanced decentralized platform.
+          </p>
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap">
+            <a href="register.html" class="btn btn-primary">
+              Get Started <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            <a href="login.html" class="btn btn-white">
+              User Login <i class="fa-solid fa-user"></i>
+            </a>
+          </div>
+        </div>
+        <div class="hero-image" data-aos="fade-left">
+          <img
+            src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80"
+            alt="Futuristic Medical Tech"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+      <div class="container">
+        <div class="text-center" data-aos="fade-up">
+          <h2 class="mb-2">Platform Features</h2>
+          <p style="max-width: 600px; margin: 0 auto">
+            Our ecosystem blends AI-driven diagnostics with world-class security
+            protocols.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <!-- Feature 1 -->
+          <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+            <div class="feature-icon"><i class="fa-solid fa-brain"></i></div>
+            <h3>AI Disease Prediction</h3>
+            <p>
+              Advanced predictive algorithms analyze your health metrics to
+              identify early disease risks.
+            </p>
+          </div>
+
+          <!-- Feature 2 -->
+          <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+            <div class="feature-icon">
+              <i class="fa-solid fa-microscope"></i>
+            </div>
+            <h3>Blood Report Analysis</h3>
+            <p>
+              Simply drag and drop your blood reports for instant AI breakdown
+              and nutritional suggestions.
+            </p>
+          </div>
+
+          <!-- Feature 3 -->
+          <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+            <div class="feature-icon">
+              <i class="fa-regular fa-calendar-check"></i>
+            </div>
+            <h3>Doctor Appointments</h3>
+            <p>
+              Seamlessly find specialized doctors, view their ratings, and book
+              appointments instantly.
+            </p>
+          </div>
+
+          <!-- Feature 4 -->
+          <div class="feature-card" data-aos="fade-up" data-aos-delay="400">
+            <div class="feature-icon"><i class="fa-solid fa-link"></i></div>
+            <h3>Blockchain Verification</h3>
+            <p>
+              All doctors are verified via blockchain licenses ensuring zero
+              fraud and high trust.
+            </p>
+          </div>
+
+          <!-- Feature 5 -->
+          <div class="feature-card" data-aos="fade-up" data-aos-delay="500">
+            <div class="feature-icon"><i class="fa-solid fa-robot"></i></div>
+            <h3>AI Health Chatbot</h3>
+            <p>
+              Get instant health tips and first-aid recommendations from our
+              intelligent virtual assistant.
+            </p>
+          </div>
+
+          <!-- Feature 6 -->
+          <div class="feature-card" data-aos="fade-up" data-aos-delay="600">
+            <div class="feature-icon">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h3>Cybersecurity</h3>
+            <p>
+              Your medical data is encrypted with military-grade standards,
+              ensuring complete privacy.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+      <div class="container about-container">
+        <div class="about-image" data-aos="fade-right">
+          <img
+            src="https://images.unsplash.com/photo-1551076805-e18690c5e561?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            alt="Medical Professionals"
+          />
+          <div class="stat-box">
+            <i class="fa-solid fa-user-doctor"></i>
+            <div>
+              <h4 style="margin: 0; font-size: 1.5rem">500+</h4>
+              <p style="margin: 0; font-size: 0.9rem">Verified Doctors</p>
+            </div>
+          </div>
+        </div>
+        <div class="about-content" data-aos="fade-left">
+          <h2 class="mb-3">Revolutionizing Healthcare Delivery</h2>
+          <p>
+            HealthAI brings together the precision of artificial intelligence
+            and the impenetrable security of blockchain to create a healthcare
+            ecosystem built for clinical excellence.
+          </p>
+          <p class="mb-4">
+            From smart symptom checking to securely archiving your lifelong
+            medical history, our unified platform ensures that you and your
+            trusted doctors have the right insights exactly when it matters.
+          </p>
+
+          <ul style="margin-bottom: 2rem">
+            <li class="mb-2">
+              <i
+                class="fa-solid fa-check-circle"
+                style="color: var(--success); margin-right: 10px"
+              ></i>
+              Instant AI-powered report interpretations
+            </li>
+            <li class="mb-2">
+              <i
+                class="fa-solid fa-check-circle"
+                style="color: var(--success); margin-right: 10px"
+              ></i>
+              High-definition secure online consultations
+            </li>
+            <li class="mb-2">
+              <i
+                class="fa-solid fa-check-circle"
+                style="color: var(--success); margin-right: 10px"
+              ></i>
+              Accessible smart dashboards for your vitals
+            </li>
+          </ul>
+
+          <a href="register.html" class="btn btn-outline">Join the Platform</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-col">
+            <div class="brand mb-3" style="color: white">
+              <i class="fa-solid fa-laptop-medical"></i> HealthAI
+            </div>
+            <p style="color: #94a3b8; margin-bottom: 1.5rem">
+              The most secure, AI-powered healthcare ecosystem designed for
+              total patient wellness and trust.
+            </p>
+            <div class="social-links">
+              <a href="#"><i class="fa-brands fa-twitter"></i></a>
+              <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+              <a href="#"><i class="fa-brands fa-instagram"></i></a>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h3>Quick Links</h3>
+            <ul>
+              <li><a href="#features">Platform Features</a></li>
+              <li><a href="doctors.html">Find a Doctor</a></li>
+              <li><a href="dashboard.html">Patient Dashboard</a></li>
+              <li><a href="verification.html">Provider Verification</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>Legal</h3>
+            <ul>
+              <li><a href="#">Privacy Policy</a></li>
+              <li><a href="#">Terms of Service</a></li>
+              <li><a href="#">HIPAA Compliance</a></li>
+              <li><a href="#">Cookie Policy</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>Contact Us</h3>
+            <ul style="color: #94a3b8">
+              <li class="mb-2">
+                <i
+                  class="fa-solid fa-location-dot"
+                  style="margin-right: 10px; color: var(--secondary)"
+                ></i>
+                123 Health Ave, Crypto City
+              </li>
+              <li class="mb-2">
+                <i
+                  class="fa-solid fa-envelope"
+                  style="margin-right: 10px; color: var(--secondary)"
+                ></i>
+                support@healthai.com
+              </li>
+              <li class="mb-2">
+                <i
+                  class="fa-solid fa-phone"
+                  style="margin-right: 10px; color: var(--secondary)"
+                ></i>
+                +1 (800) 123-4567
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>&copy; 2026 HealthAI Platform. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
